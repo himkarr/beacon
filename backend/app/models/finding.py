@@ -11,3 +11,4 @@ class Finding(BaseModel):
     category: str | None = None
     recommendation: str | None = None
     package: str | None = None
+    fingerprint: str | None = None

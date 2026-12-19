@@ -3,6 +3,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from app.scanner.tools import SCAN_TIMEOUT_SECONDS
+
 
 class BanditScanner:
 
@@ -19,11 +21,15 @@ class BanditScanner:
             "-q",
         ]
 
-        result = subprocess.run(
-            command,
-            capture_output=True,
-            text=True,
-        )
+        try:
+            result = subprocess.run(
+                command,
+                capture_output=True,
+                text=True,
+                timeout=SCAN_TIMEOUT_SECONDS,
+            )
+        except subprocess.TimeoutExpired as exc:
+            raise RuntimeError("Bandit timed out") from exc
 
         # 0 = No issues
         # 1 = Issues found

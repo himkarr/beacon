@@ -9,6 +9,7 @@ backend/.pytest_cache
 
 # Python
 *.pyc
+__pycache__/
 
 # Environment
 .env
@@ -24,3 +25,7 @@ Thumbs.db
 # Uploads
 backend/uploads/*
 !backend/uploads/.gitkeep
+
+# Local database
+*.db
+*.sqlite3

@@ -1,3 +1,4 @@
+from app.scanner.dedupe import dedupe
 from app.scanner.summary import build_summary
 
 from app.scanner.normalizer import normalize_semgrep, normalize_bandit, normalize_gitleaks, normalize_trivy
@@ -34,6 +35,8 @@ class ScanManager:
                 findings.extend(normalize(results) if normalize else results)
             except Exception as exc:
                 errors[name] = str(exc)
+
+        findings = dedupe(findings)
 
         return {
             "summary": build_summary(findings),

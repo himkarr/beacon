@@ -2,13 +2,12 @@ import json
 import subprocess
 from pathlib import Path
 
-from app.models.finding import Finding
-from app.scanner.normalizer import normalize_semgrep
+from app.scanner.tools import SCAN_TIMEOUT_SECONDS
 
 
 class SemgrepScanner:
 
-    def scan(self, repository_path: Path) -> list[Finding]:
+    def scan(self, repository_path: Path):
 
         command = [
             "semgrep",
@@ -19,11 +18,15 @@ class SemgrepScanner:
             str(repository_path),
         ]
 
-        result = subprocess.run(
-            command,
-            capture_output=True,
-            text=True,
-        )
+        try:
+            result = subprocess.run(
+                command,
+                capture_output=True,
+                text=True,
+                timeout=SCAN_TIMEOUT_SECONDS,
+            )
+        except subprocess.TimeoutExpired as exc:
+            raise RuntimeError("Semgrep timed out") from exc
 
         if result.returncode not in (0, 1):
             raise RuntimeError(result.stderr)

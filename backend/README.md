@@ -1,6 +1,7 @@
 # Beacon Backend
 
-FastAPI backend for scanning public GitHub repositories.
+FastAPI backend for scanning public GitHub repositories with Semgrep, Gitleaks,
+Bandit and Trivy.
 
 ## Run locally
 
@@ -11,58 +12,67 @@ uv run uvicorn app.main:app --reload
 
 The API runs at `http://127.0.0.1:8000`. Interactive documentation is available at `/docs`.
 
-## Endpoints
+## Storage
 
-### Health check
+Scans and findings are stored in `backend/beacon.db` (SQLite). The file is
+created automatically on first start and is ignored by git.
+
+## Auth
+
+Scan endpoints require a Bearer token.
 
 ```http
-GET /health
+POST /auth/register
+POST /auth/login
+GET  /auth/me
 ```
 
-### Scan a GitHub repository
+Both register and login accept:
+
+```json
+{ "email": "you@example.com", "password": "at-least-8-chars" }
+```
+
+and return:
+
+```json
+{
+  "access_token": "...",
+  "token_type": "bearer",
+  "user": { "id": "...", "email": "you@example.com" }
+}
+```
+
+A demo account (`demo@beacon.local` / `demo1234`) is seeded on first start.
+
+## Endpoints
+
+| Method | Path | Auth | Purpose |
+| --- | --- | --- | --- |
+| GET | `/health` | no | Health check |
+| POST | `/auth/register` | no | Create an account |
+| POST | `/auth/login` | no | Get a token |
+| GET | `/auth/me` | yes | Current user |
+| POST | `/scan/github` | yes | Queue a scan |
+| GET | `/scan/job/{job_id}` | yes | Poll a scan |
+| GET | `/scans` | yes | Your scan history |
+
+### Scan a repository
 
 ```http
 POST /scan/github
+Authorization: Bearer <token>
 Content-Type: application/json
+
+{ "github_url": "https://github.com/owner/repository" }
 ```
 
-Request body:
+The scan runs in the background. Poll `/scan/job/{job_id}` until `status` is
+`COMPLETED` or `FAILED`.
 
-```json
-{
-  "github_url": "https://github.com/owner/repository"
-}
-```
+## Notes
 
-Success response:
-
-```json
-{
-  "status": "success",
-  "owner": "owner",
-  "repository": "repository",
-  "scan": {
-    "total": 2,
-    "findings": [
-      {
-        "tool": "Semgrep",
-        "severity": "HIGH",
-        "title": "Dummy SQL Injection",
-        "file": "app.py",
-        "line": 21
-      }
-    ]
-  }
-}
-```
-
-Only public HTTPS GitHub repository URLs are accepted. Invalid URLs or repositories that cannot be cloned return HTTP `422`.
-
-## Scanner output
-
-The scan response is normalized into:
-
-- `total`: number of findings
-- `findings`: list of findings from the configured scanner tools
-
-The current Semgrep and Gitleaks tool files return sample findings; replace those implementations with real tool execution when ready.
+- Only public HTTPS GitHub repository URLs are accepted.
+- Cloned repositories are deleted after each scan.
+- Every scanner has a 600 second timeout.
+- Findings are normalized, deduplicated and given a stable fingerprint.

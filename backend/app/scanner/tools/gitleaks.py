@@ -4,6 +4,8 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from app.scanner.tools import SCAN_TIMEOUT_SECONDS
+
 
 class GitleaksScanner:
 
@@ -26,11 +28,15 @@ class GitleaksScanner:
         ]
 
         try:
-            result = subprocess.run(
-                command,
-                capture_output=True,
-                text=True,
-            )
+            try:
+                result = subprocess.run(
+                    command,
+                    capture_output=True,
+                    text=True,
+                    timeout=SCAN_TIMEOUT_SECONDS,
+                )
+            except subprocess.TimeoutExpired as exc:
+                raise RuntimeError("Gitleaks timed out") from exc
 
             # Gitleaks returns exit code 1 when leaks are found.
             if result.returncode not in (0, 1):
