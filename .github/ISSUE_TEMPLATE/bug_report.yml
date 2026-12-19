@@ -1,0 +1,78 @@
+name: Bug report
+description: Report a reproducible bug in Beacon
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug!
+        **Security notice:** If this report involves a security vulnerability, do **not** open a public issue. Follow `SECURITY.md` instead.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: A clear and concise summary of what went wrong.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Include the exact commands, API requests, or UI steps.
+      placeholder: |
+        1. Start backend with ...
+        2. Submit repository URL ...
+        3. Observe error ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What did you expect to happen instead?
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Component
+      options:
+        - Backend API / Auth
+        - Repository parser / clone
+        - Scanner integration (Semgrep, Gitleaks, Bandit, Trivy)
+        - Normalizer / Deduplication
+        - AI analysis (Groq)
+        - Database / Scan history
+        - Frontend UI
+        - Documentation / Setup
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Share relevant versions (redact any secrets or tokens).
+      placeholder: |
+        - OS:
+        - Python / uv version:
+        - Node.js / npm version:
+        - Gitleaks / Trivy versions (if relevant):
+        - Commit SHA or branch:
+    validations:
+      required: false
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Paste relevant error output (remove API keys, JWTs, or `.env` values) or attach screenshots.
+      render: text
+    validations:
+      required: false

@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/himkarr/beacon/security/advisories
+    about: Please report security vulnerabilities privately rather than opening a public issue.
+  - name: Contributing guidelines
+    url: https://github.com/himkarr/beacon/blob/main/CONTRIBUTING.md
+    about: Setup instructions, branch/commit conventions, and testing requirements.

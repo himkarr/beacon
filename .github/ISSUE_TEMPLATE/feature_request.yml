@@ -1,0 +1,57 @@
+name: Feature request
+description: Propose a new feature or enhancement for Beacon
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for suggesting an improvement! Check the Roadmap in `README.md` to see if this idea is already planned.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem statement
+      description: What problem or workflow gap does this solve?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe how you envision this feature working.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Any alternative designs, tools, or workarounds you considered?
+    validations:
+      required: false
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Scanning pipeline
+        - Normalization / Deduplication
+        - AI triage / Analysis
+        - Validation / Patching / Regression testing
+        - Reporting / Export (JSON, SARIF, PDF)
+        - Auth / Security hardening
+        - Database / Queue / Infrastructure
+        - Frontend UI / UX
+        - Other
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: willingness
+    attributes:
+      label: Contribution
+      options:
+        - label: I would be interested in working on a pull request for this.
